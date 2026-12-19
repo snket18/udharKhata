@@ -1,5 +1,8 @@
 import express from "express"
 import { PrismaClient } from "@prisma/client";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs"
+const JWT_SECRET = process.env.JWT_SECRET;
 const prisma = new PrismaClient();
 
 
@@ -25,21 +28,35 @@ app.post("/signup",async (req , res) => {
        where : { username:username }
     })
 
-    if(!existingUser ){
-        await prisma.user.create({
-             data : {username,
-            phoneno,password}
-        })
-    }
-
-    if (existingUser) {
+     if (existingUser) {
         return res.status(409).json({ msg: "User already exists" });
     }
 
-    res.status(200).json({
-        msg: "you have signed up"
+    const hashedPassword = await bcrypt.hash(password,10);
+
+      if(!existingUser ){
+         const newUser = await prisma.user.create({
+             data : {
+                username,
+                phoneno,
+                password:hashedPassword}
     })
 
+    const token = jwt.sign(
+            {
+                id : newUser.id ,
+                username : newUser.username
+            }
+            , JWT_SECRET
+    );
+  
+    res.status(200).json({
+        msg: "you have signed up",
+        token
+    })
+
+
+    }
 
 })
 
@@ -54,7 +71,7 @@ app.post("/signin" , async (req ,res ) => {
     }
 
     const user = await prisma.user.findFirst({
-        where:{ username , password }
+        where:{ username }
     })
 
     if(!user){
@@ -62,9 +79,30 @@ app.post("/signin" , async (req ,res ) => {
             msg:" user not found "
         })
     }else{
-        return res.status(200).json({
-            msg : "you have signed in successfully"
-        })
+        const isMatch = await bcrypt.compare(password , user.password);
+
+        if(!isMatch){
+            return res.status(401).json(
+                {
+                    mesg: "invalid password"
+                }
+            )
+        }else{
+
+            const token = jwt.sign({
+                    id:user.id ,
+                    username : user.username,
+                }, JWT_SECRET
+            )
+         
+            
+            return res.status(200).json({
+                msg : "you have signed in successfully",
+                token 
+            })
+        }
+
+        
     }
 })
 
