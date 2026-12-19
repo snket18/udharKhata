@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs"
 const JWT_SECRET = process.env.JWT_SECRET;
+import { authMiddleware } from "./middleware/auth.js";
 const prisma = new PrismaClient();
 
 
@@ -108,16 +109,37 @@ app.post("/signin" , async (req ,res ) => {
 
 
 
+app.post("/customers" ,authMiddleware, async ( req , res ) => {
+    // name and phoneno from customer
+
+    const { name , phone } = req.body;
+
+    if( !name ){
+        return res.status(403).json({
+            msg: "invalid name"
+        })
+    }else {
+
+        const newCustomer = await prisma.customer.create(
+            {data : { name, phone }}
+        )
+
+        res.json({
+            msg : " customer add in database",
+            newCustomer
+        })
+    }
+})
 
 
+app.get("/customers" , authMiddleware , async ( req , res )=> {
 
+    const customers = await prisma.customer.findMany();
 
-
-
-
-
-
-
+    return res.json({
+        customers
+    })
+})
 
 
 app.listen(3000, ()=> {
