@@ -141,6 +141,39 @@ app.get("/customers" , authMiddleware , async ( req , res )=> {
     })
 })
 
+app.post("/transactions" , authMiddleware , async (req , res ) => {
+    const { customerId , type , amount , note } = req .body ;
+
+    if( !customerId || !type || !amount || amount <= 0 ){
+        return res.status(400).json({
+            msg:"invalid transaction"
+        })
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+         const transaction = await tx.transaction.create({ //$transaction is function not a prisma table
+            data:{
+                customerId,userId : req.user.id , type, amount, note
+            }
+        })
+
+           const updatedCustomer = await tx.customer.update({
+            where:{ id : customerId  },
+            data : {
+                balance : type === "DIYE" ? { increment : amount} : { decrement : amount}
+            }
+        })
+
+         return { transaction , updatedCustomer };   
+    })
+
+    return res.status(201).json({
+            msg : "created transaction and updated the customer successfully"
+    })
+})
+
+
+
 
 app.listen(3000, ()=> {
     console.log("server has started on 3000");
