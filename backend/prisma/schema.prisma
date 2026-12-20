@@ -20,6 +20,7 @@ model User {
   username String @unique
   phoneno  String @unique
   password String 
+  transactions Transaction[]
 }
 
 
@@ -28,5 +29,23 @@ model Customer {
   name String 
   phone String? @unique
   balance  Decimal @default(0) @db.Decimal(10,2)
-  
+  transactions Transaction[]
   }
+
+
+enum TransactionType {
+  DIYE 
+  LIYE
+}
+
+model Transaction {
+  id              Int       @id     @unique @default(autoincrement())
+  customerId      Int
+  userId          Int 
+  type          TransactionType
+  amount        Decimal         @db.Decimal(10,2) 
+  note          String?
+  createdAt     DateTime      @default(now())
+  customer      Customer    @relation(fields : [customerId]   , references :[id] )
+  user          User        @relation(fields : [userId]       , references :[id] )
+}
