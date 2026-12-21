@@ -20,11 +20,11 @@ export function authMiddleware(req, res, next) {
   // Write your code here:
   const authHeader = req.headers.authorization;
 
-  if(!authHeader){
-     return res.json({
-        msg : " token did not sent !"
-     })
-  } else{
+  if (!authHeader) {
+    return res.status(401).json({
+      msg: "No token provided"
+    });
+  } else {
 
     const token = authHeader.split(" ")[1]; // token extracted
 
