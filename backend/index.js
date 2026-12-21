@@ -181,6 +181,28 @@ app.post("/transactions" , authMiddleware , async (req , res ) => {
     }
 })
 
+app.get("/customers/:id/transactions", authMiddleware, async (req, res) => {
+    try {
+        const customerId = Number(req.params.id);
+
+        if (isNaN(customerId)) {
+            return res.status(400).json({ msg: "Invalid customer ID" });
+        }
+
+        const transactions = await prisma.transaction.findMany({
+            where: { customerId },
+            orderBy: { createdAt: "desc" },
+            include: {
+                user: { select: { id: true, username: true } }
+            }
+        });
+
+        return res.status(200).json({ transactions });
+    } catch (err) {
+        return res.status(500).json({ msg: "Failed to fetch transactions" });
+    }
+})
+
 
 
 
