@@ -1,15 +1,8 @@
-import { useState } from 'react'
-
 import './App.css'
+import Signup from './Pages/Signup'
 
 function App() {
- 
-
-  return (
-    <div>
-      app page
-    </div>
-  )
+  return <Signup />
 }
 
 export default App

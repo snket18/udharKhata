@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs"
 const JWT_SECRET = process.env.JWT_SECRET;
 import { authMiddleware } from "./middleware/auth.js";
+import cors from "cors";
 const prisma = new PrismaClient();
 
 
